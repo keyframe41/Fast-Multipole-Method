@@ -60,14 +60,6 @@ Barnes-Hut
 ![FMM error graph](assets/fmmerror.png)
 FMM
 
-## Design notes
-
-- **Node arena with 32-bit indices.** All tree nodes live in one preallocated array and refer to each other by `uint32_t` index instead of by pointer. There's no heap allocation per node, children are stored close together in memory, and each reference is half the size of a pointer.
-- **In-place partitioning.** Tree construction sorts the bodies into quadrants in place, in the style of quicksort. Every node then owns a contiguous range of the body array, so no per-node child arrays are needed and leaf loops read memory sequentially.
-- **Per-thread deferred updates.** Interaction lists are built in parallel with OpenMP. Writing straight into another node's lists from several threads would be a data race, so each thread records its updates in its own buffer, and the buffers are merged afterwards.
-- **Fixed-size expansions.** Expansion coefficients are stored in fixed-size arrays (expansion order up to 30) to avoid heap allocation inside the hot loops.
-- **Depth cap.** Subdivision stops at depth 20, where floating-point precision can no longer separate nearby bodies.
-
 ## Files
 
 | File | Contents |
