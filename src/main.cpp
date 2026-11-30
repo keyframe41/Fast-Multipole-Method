@@ -9,7 +9,7 @@
 #include "fmm_tree.hpp"
 #include "barnes_hut_tree.hpp"
 #include "diagnostics.hpp"
-#include "scenes.hpp"
+// #include "scenes.hpp"
 
 int main() {
 	sf::Color p_color = sf::Color::Cyan;	
