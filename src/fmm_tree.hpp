@@ -67,7 +67,7 @@ public:
     void buildTree () {
         if (sources.empty()) return;
 
-        arena.resize(sources.size() * 2); // Safe upper bound, remove heap allocation
+        arena.resize((sources.size() / max_sources_per_leaf) * 8); // Safe upper bound, remove heap allocation
         active_nodes = 0;
 
         level_indices.clear();
@@ -165,7 +165,8 @@ private:
             size_t max_children = prev_internal_nodes.size() * 4; // Again to minimize heap allocation
             std::vector<uint32_t> next_level(max_children, NULL_NODE);
             std::vector<uint32_t> next_internal_nodes(max_children, NULL_NODE);
-
+            
+            #pragma omp parallel for schedule(dynamic) if(prev_internal_nodes.size() > 1)
             for (size_t i = 0; i < prev_internal_nodes.size(); i++) {
                 uint32_t parent_id = prev_internal_nodes[i];
 

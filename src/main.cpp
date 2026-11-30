@@ -9,10 +9,11 @@
 #include "fmm_tree.hpp"
 #include "barnes_hut_tree.hpp"
 #include "diagnostics.hpp"
+#include "scenes.hpp"
 
 int main() {
 	sf::Color p_color = sf::Color::Cyan;	
-	const int screen_size = 1100;
+	const int screen_size = 1000;
 	sf::RenderWindow window(sf::VideoMode({screen_size, screen_size}) , "Simulation");
 	const int frame_rate = 60;
 	window.setFramerateLimit(frame_rate);
@@ -25,6 +26,9 @@ int main() {
 	std::mt19937 gen(42);
 	std::normal_distribution<double> cluster(1.0 * screen_size / 2, 1.0 * screen_size / 10);
 	std::uniform_real_distribution<double> uniform(100.0, screen_size * 1.0 - 100.0);
+
+	// std::vector<fmm::Source> sources = scenes::makeSpiral(scenes::Galaxy{}, gen);
+	// std::vector<fmm::Source> sources = scenes::makeCollision(gen);
 	
 	std::vector<fmm::Source> sources;
 	Complex center{1.0 * screen_size / 2, 1.0 * screen_size / 2};
@@ -36,24 +40,19 @@ int main() {
 	}
 	for (size_t i = 0; i < 30000; i++) 
 		sources.emplace_back(uniform(gen), uniform(gen), 1.0);
-
-	const double orbital_speed = 200.0;
-	for (auto &s : sources) {
-		Complex disp = s.position - center;
-		double r = std::abs(disp);
-		if (r > 1.0) {
-			Complex tangent{-disp.imag(), disp.real()};
-			tangent /= r;
-			s.velocity = tangent * orbital_speed;
-		}
-	}
 	
 	fmm::FmmTree tree(sources, 60, 10); // On my machine, optimal 60 particle/box
 	// fmm::BhTree tree(sources, 1, 2.5);
 	tree.buildTree();
+	// for (size_t i = 0; i < sources.size(); ++i) {
+	// 	Complex disp = sources[i].position - center;
+	// 	double r  = std::abs(disp);
+	// 	double v2 = -(tree.forces[i] * std::conj(disp)).real();   // -(a · d)
+	// 	if (r > 0 && v2 > 0) sources[i].velocity = Complex{0, 1} * disp / r * std::sqrt(v2);
+	// }
 
 	bool drawBoxes = false; // Draw bounding boxes of all quadtree nodes
-	constexpr int frame_limit = 1800; // Used for performance collection (1800 = 30 seconds), uncomment below to use
+	constexpr int frame_limit = 600; // Used for performance collection (1800 = 30 seconds), uncomment below to use
 	int tot_frames = 0;
 	float tot_time = 0, max_time = 0, min_time = 100;
 	float times[frame_limit];
@@ -141,5 +140,6 @@ int main() {
 		tot_frames++;
 		// if (tot_frames == frame_limit) break;
 	}
+	// std::cout << min_time << ' ' << max_time << ' ' << tot_time / frame_limit;
 	return 0;
 }

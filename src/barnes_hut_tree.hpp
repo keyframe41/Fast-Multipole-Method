@@ -210,7 +210,7 @@ private:
     void computeForces() {
         forces.assign(sources.size(), Complex{0.0, 0.0});
 
-        const double inv_theta_sq = 1.0 / (theta * theta);
+        const double theta_sq = theta * theta;
 
         #pragma omp parallel for schedule(dynamic, 32)
         for (size_t t_id = 0; t_id < sources.size(); t_id++) {
@@ -249,10 +249,7 @@ private:
                 } else {
                     // Approximate if node is sufficiently far
                     double s = node.box_length;
-                    double threshold = s * s * inv_theta_sq;
-
-                    if (r2 > 1e-24 && threshold < r2) {
-                        r2 += 10.0;
+                    if (r2 > 1e-24 && s * s < r2 * theta_sq) {
                         double factor = -node.total_mass / r2;
                         fx += factor * dx;
                         fy += factor * dy;
