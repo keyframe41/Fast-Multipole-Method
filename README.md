@@ -34,20 +34,22 @@ FMM has several parameters which can be changed. First is `s`, which determines 
 
 I was able to reach over 10¹² effective force calculations per second (140,000 particles, 60fps) with expansion order `p = 10`, yielding an error of about 10⁻⁶. When `p = 20`, this error decreases to around 10⁻¹⁰. Error is measured by `diagnostics.hpp` against exact naive calculation over a random sample of targets. The times below are taken over an average of 30 seconds (1800 frames), starting with 30,000 particles uniformly distributed in a square and 90,000 particles normally distributed around the center.
 
+The L² error of FMM in the test below was on the order of 10⁻⁷, while for Barnes-Hut it was 10⁻³.
+
 | N | Naive (ms/step) | Barnes–Hut (ms/step), `θ = 1` | FMM (ms/step), `p = 10` |
 | --- | --- | --- | --- |
-| 0 | 0.3335 | 0.3084 | 0.2733 |
-| 1,000 |  1.2181| 2.6156 | 1.9673|
-| 2,000 | 3.0139| 3.3530 | 2.5848 |
-| 5,000 | -|4.6285 | 3.7668 |
-| 10,000 | 13.2702 | 4.8142 | 4.3180 |
-| 20,000 | -| 6.5678 | 4.6049  |
-| 50,000 | -| 13.0064 | 7.3974 |
-| 80,000 | -| 20.7186 | 9.8431 |
-| 100,000 | -| -| 12.0837 |
-| 140,000 | -| -| 16.4699 |
-| 150,000 | -| -| 17.5005 |
-| 200,000 | -| -| 23.3487 |
+| 0 | 0.334 | 0.254 | 0.257 |
+| 1,000 |  1.218| 1.995 | 1.764|
+| 2,000 | 3.014|  2.139  | 2.175 |
+| 5,000 | -|2.575  | 2.737 |
+| 10,000 | 13.270 | 3.494  | 2.955 |
+| 20,000 | -| 4.573 | 3.559  |
+| 50,000 | -|  9.210 | 6.274 |
+| 80,000 | -| 14.177 | 9.467 |
+| 100,000 | -| 17.754| 11.697 |
+| 140,000 | -| -| 15.864 |
+| 150,000 | -| -| 16.878 |
+| 200,000 | -| -| 22.038 |
 
 ![performance graph](assets/performance.png)
 

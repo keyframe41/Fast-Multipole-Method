@@ -3,6 +3,8 @@
 #include <random>
 #include <iostream>
 #include <fstream>
+#include <chrono>
+#include <thread>
 
 #include <omp.h>
 
@@ -29,33 +31,34 @@ int main() {
 
 	// std::vector<fmm::Source> sources = scenes::makeSpiral(scenes::Galaxy{}, gen);
 	// std::vector<fmm::Source> sources = scenes::makeCollision(gen);
-	
+
 	std::vector<fmm::Source> sources;
 	Complex center{1.0 * screen_size / 2, 1.0 * screen_size / 2};
-	for (size_t i = 0; i < 90000; i++) { 
+	for (size_t i = 0; i < 37500; i++) { 
 		double x = cluster(gen), y = cluster(gen);
 		while (x < 100 or x > screen_size - 100) x = cluster(gen);
 		while (y < 100 or y > screen_size - 100) y = cluster(gen);
 		sources.emplace_back(x, y, 10.0);
 	}
-	for (size_t i = 0; i < 30000; i++) 
+	for (size_t i = 0; i < 12500; i++) 
 		sources.emplace_back(uniform(gen), uniform(gen), 1.0);
 	
 	fmm::FmmTree tree(sources, 60, 10); // On my machine, optimal 60 particle/box
-	// fmm::BhTree tree(sources, 1, 2.5);
+	// fmm::BhTree tree(sources, 1, 1);
 	tree.buildTree();
-	// for (size_t i = 0; i < sources.size(); ++i) {
-	// 	Complex disp = sources[i].position - center;
-	// 	double r  = std::abs(disp);
-	// 	double v2 = -(tree.forces[i] * std::conj(disp)).real();   // -(a · d)
-	// 	if (r > 0 && v2 > 0) sources[i].velocity = Complex{0, 1} * disp / r * std::sqrt(v2);
-	// }
+	for (size_t i = 0; i < sources.size(); ++i) {
+		Complex disp = sources[i].position - center;
+		double r  = std::abs(disp);
+		double v2 = -(tree.forces[i] * std::conj(disp)).real();   // -(a · d)
+		if (r > 0 && v2 > 0) sources[i].velocity = Complex{0, 1} * disp / r * std::sqrt(v2);
+	}
 
 	bool drawBoxes = false; // Draw bounding boxes of all quadtree nodes
-	constexpr int frame_limit = 600; // Used for performance collection (1800 = 30 seconds), uncomment below to use
+	constexpr int frame_limit = 1800; // Used for performance collection (1800 = 30 seconds), uncomment below to use
 	int tot_frames = 0;
 	float tot_time = 0, max_time = 0, min_time = 100;
 	float times[frame_limit];
+	double l2 = 0, avg_error = 0, max_error = 0;
 
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
@@ -75,7 +78,6 @@ int main() {
 		}
 
 		tree.buildTree();
-		// fmm::ErrorData error = fmm::evaluateError(sources, tree.forces, 1000);
 		
 		if (drawBoxes) {
 			auto boxes = tree.getBoxGeometries();
@@ -132,14 +134,21 @@ int main() {
 		window.draw(number);
 		window.display();
 
-		// min_time = std::min(min_time, ms);
-		// max_time = std::max(max_time, ms);
-		// tot_time += ms;
-		// times[tot_frames] = ms;
+		min_time = std::min(min_time, ms);
+		max_time = std::max(max_time, ms);
+		tot_time += ms;
+		times[tot_frames] = ms;
 		
+		fmm::ErrorData error = fmm::evaluateError(sources, tree.forces, 1000);
+		l2 += error.l2_relative_error;
+		avg_error += error.mean_absolute_error;
+		max_error = std::max(max_error, error.max_absolute_error);
+
 		tot_frames++;
 		// if (tot_frames == frame_limit) break;
 	}
-	// std::cout << min_time << ' ' << max_time << ' ' << tot_time / frame_limit;
+	std::cout << min_time << ' ' << max_time << ' ' << tot_time / tot_frames << std::endl;
+	std::cout << l2 / tot_frames << ' ' << avg_error / tot_frames << ' ' << max_error << std::endl;	
+	
 	return 0;
 }
