@@ -30,9 +30,9 @@ Each time step:
 
 - All tree nodes live in one preallocated vector and are accessed using indices instead of pointers. This removes heap allocation when creating each node, and children are also stored close together in memory.
 - Tree construction uses in-place partitioning to sort the particles into quadrants for child nodes, similarly to quicksort. Particles in the same node are hence stored contiguously in the source vector. This means no extra individual child containers are needed, and also loops over leaves (like upwards and downward passes) read memory sequentially, which is high cache locality.
-- Interaction lists (U, V, W, X) are built in parallel with OpenMP. To avoid data races when writing into another node's lists from several threads (specifically for near neighbors and list W), each thread gets a buffer to records its updates, and these are merged afterwards.
+- Interaction lists (U, V, W, X) are built in parallel with OpenMP. To avoid data races when writing into another node's lists from several threads (specifically for near neighbors and list W), each thread gets a buffer to record its updates, and these are merged afterwards.
 - Expansion coefficients are stored in fixed-size arrays of length 30 (`MAXP`) to avoid heap allocation.
-- Quadtree is capped at depth 20, where floating-point precision can no longer separate nearby bodies anyways.
+- Quadtree is capped at depth 20, where floating-point precision can no longer separate nearby bodies anyway.
 - Horner's method was used to speed up evaluating the series expansions, and binomial coefficients are also precalculated to help with this process.
 
 ## Results
