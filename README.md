@@ -32,7 +32,7 @@ Each time step:
 - Tree construction uses in-place partitioning to sort the particles into quadrants for child nodes, similarly to quicksort. Particles in the same node are hence stored contiguously in the source vector. This means no extra individual child containers are needed, and also loops over leaves (like upwards and downward passes) read memory sequentially, which is high cache locality.
 - Interaction lists (U, V, W, X) are built in parallel with OpenMP. To avoid data races when writing into another node's lists from several threads (specifically for near neighbors and list W), each thread gets a buffer to record its updates, and these are merged afterwards.
 - Expansion coefficients are stored in fixed-size arrays of length 30 (`MAXP`) to avoid heap allocation.
-- Quadtree is capped at depth 20, where floating-point precision can no longer separate nearby bodies anyway.
+- Quadtree is capped at depth 20, where it's no longer reasonable to separate nearby bodies anyway (prevents infinite subdivision if two bodies happen to be on top of each other).
 - Horner's method was used to speed up evaluating the series expansions, and binomial coefficients are also precalculated to help with this process.
 
 ## Results
@@ -43,7 +43,7 @@ FMM has several parameters which can be changed. First is `s`, which determines 
 
 I was able to reach over 10¹² effective force calculations per second (140,000 particles, 60fps) with expansion order `p = 10`, yielding an error of about 10⁻⁶. When `p = 20`, this error decreases to around 10⁻¹⁰. Error is measured by `diagnostics.hpp` against exact naive calculation over a random sample of targets. The times below are taken over an average of 30 seconds (1800 frames), starting with 30,000 particles uniformly distributed in a square and 90,000 particles normally distributed around the center.
 
-The L² error of FMM in the test below was on the order of 10⁻⁷, while for Barnes-Hut it was 10⁻³.
+The L² error of FMM in the test below was on the order of 10⁻⁶, while for Barnes-Hut it was 10⁻³.
 
 | N | Naive (ms/step) | Barnes–Hut (ms/step), `θ = 1` | FMM (ms/step), `p = 10` |
 | --- | --- | --- | --- |
